@@ -1,5 +1,7 @@
 # 索尼电视语音点歌桥 · Sony TV Voice Bridge
 
+**中文** | [English](README.en.md)
+
 对着电视遥控器说一句「我要听周杰伦的歌」，客厅的音响就开始放。
 
 这个项目是给 **国行索尼 BRAVIA（Android TV）** 用的：把遥控器语音键识别出来的文字劫下来，
@@ -106,13 +108,65 @@ docs/TROUBLESHOOTING.md   # 排障手册
 
 ---
 
+## 设备要求
+
+### 硬件
+
+| 项目 | 要求 | 本项目实测 |
+|---|---|---|
+| 电视 | 索尼 BRAVIA Android TV，且能打开 ADB 网络调试 | `BRAVIA_ATV3_4K_CN`，Android 9 (Pie) |
+| 遥控器 | 索尼原装**带麦克风**的语音遥控器，蓝牙配对 | `SONY TV RC MIC 001`（BLE + 索尼私有 `B3dsService`） |
+| 主机 | 一台常年开机的 Linux 机器，与电视同网段 | fnOS / Debian 12，Python 3.9+ |
+| 播放器 | Music Assistant 能驱动的任意播放器 | 飞傲 FiiO SR11（DLNA） |
+
+> **电视必须配带麦克风的语音遥控器。** 没有语音输入的机型、或遥控器本身无麦克风，logcat 里永远不会有
+> `se_query`，软件层面无解。
+
+### 软件
+
+| 组件 | 版本 / 说明 |
+|---|---|
+| Home Assistant | 2021.x 以上。HA 2026.11 改了登录接口，桥里已适配（详见 `docs/TROUBLESHOOTING.md`） |
+| Music Assistant | 任意版本，只要 `library.db` 里已有曲库（桥只读该文件） |
+| `adb` | Linux 版 platform-tools，放在 `~/adbhome/adb`，且已授权过 `adbkey` |
+| `python3` | 3.9 以上，只用标准库 |
+| `pypinyin`（可选） | 提供同音字/口音匹配。不装也能跑，只是错别字匹配不到 |
+| `curl` | `watchdog.sh` 做健康检查用 |
+
+### 网络
+
+- 主机与电视同一二层网络，电视可用 `IP:5555` 访问。
+- 桥监听 `:8971`。若使用可选的电视端 APK，电视需要能访问该端口（明文 HTTP，APK 已开
+  `usesCleartextTraffic`）。
+- 运行期**不需要外网**：识别在百度云（电视自己的链路），桥只读 logcat。
+
+---
+
+## 注意事项（动手前务必读完）
+
+1. **无线调试必须常开。** 电视固件更新或恢复出厂后会重新关闭，`watchdog.sh` 只能对**正在广播**的设备重连，
+   无法替你打开这个开关。无线老是掉就改用 `adb tcpip 5555` + 有线。
+2. **绝对不要把默认助手指向半成品 APK。** 一旦 `settings secure assistant` 指向一个 session 没实现的
+   `VoiceInteractionService`，物理语音键会**彻底没反应** —— 不弹窗、不报错、什么都不发生。详见「坑 2」，
+   自愈由 `watchdog.sh` 每分钟兜底。
+3. **adb 注入的按键 ≠ 物理按键。** `input keyevent 231` 走的是 `WEB_SEARCH`，真遥控器走 assist。
+   只用注入键验证语音功能，会得出错误结论。详见「坑 1」。
+4. **桥持有电视的 ADB 凭据。** `adbkey` 等于电视的 shell 权限：`~/adbhome` 请 `chmod 700`；
+   `:8971` **没有任何鉴权**，不要暴露到公网或做端口映射。
+5. **隐私。** 识别出的语音文字会经百度云（这是电视自带链路，不是本项目行为）；桥会把每一句识别结果
+   写进本地 `tv_voice_bridge.log`，介意的话定期清理。
+6. **DLNA 播放器音量不可软件控制。** `volume_set` 返回 200 但不生效，只能硬件旋钮/遥控器。
+7. **同名歌**在没给歌手时会随机命中（例如库里 4 首《晴天》）。
+8. **国行之外**的机型语音服务是 Google，不会产生 `se_query`，本项目不适用。
+
+---
+
 ## 快速开始
 
 ### 0. 你需要
 
-- 一台能联网的电视（本项在 `BRAVIA_ATV3_4K_CN` / Android 9 上验证）
-- 一台常年开机的 Linux 机器（本文以 NAS 为例，Debian 12）
-- Home Assistant + Music Assistant，且 MA 里已经注册好播放器
+上面「设备要求」里的东西全部就位：电视已开网络调试、主机已能 `adb connect`、HA 与 MA 已跑通、
+MA 里已注册好播放器。
 
 ### 1. 电视开无线调试
 
