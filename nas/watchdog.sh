@@ -2,10 +2,10 @@
 # 电视语音桥看护：adb 连接 + 默认助手 + 桥进程
 # 注意：必须清掉遗留的 adb logcat 孤儿进程，否则多个 logcat 客户端会互相抢
 # adbd 的连接，导致当前实例收不到任何数据（这个坑踩过一次）。
-export HOME=/home/admin/adbhome
+export HOME="${ADBHOME:-$HOME/adbhome}"
 
 A="$HOME/adb"
-DEV="192.168.31.38:5555"
+DEV="${TV_DEVICE:-192.168.1.50:5555}"
 SONY_ASSIST="com.sony.dtv.searchapp/com.sony.dtv.assist.MainInteractionService"
 LOG="$HOME/watchdog.log"
 
