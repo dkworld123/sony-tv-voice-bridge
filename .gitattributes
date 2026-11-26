@@ -1,0 +1,4 @@
+# 仓库内统一用 LF，避免 Windows 上编辑后 shell 脚本在 Linux 上跑不起来
+* text=auto eol=lf
+*.png binary
+*.apk binary
