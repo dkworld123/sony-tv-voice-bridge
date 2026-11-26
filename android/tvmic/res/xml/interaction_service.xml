@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="com.dk.tvmic.DKVoiceSessionService"
+    android:recognitionService="com.sony.dtv.searchapp/com.sony.dtv.speechrecog.VoiceRecognitionService"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="true" />

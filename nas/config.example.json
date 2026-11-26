@@ -1,0 +1,9 @@
+{
+  "device": "192.168.1.50:5555",
+  "ha_url": "http://127.0.0.1:8123",
+  "ha_user": "YOUR_HA_USER",
+  "ha_password": "YOUR_HA_PASSWORD",
+  "music_db": "/vol1/docker/music-assistant/library.db",
+  "player": "media_player.fiio_sr11_2",
+  "http_port": 8971
+}

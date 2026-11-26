@@ -1,0 +1,23 @@
+# 本地配置与运行产物，不要提交
+config.json
+ha_refresh.json
+*.log
+*.log.1
+*.lock
+libs/
+adb
+adbkey
+adbkey.pub
+
+# 编译产物
+android/tvmic/build/
+android/tvmic/*.apk
+android/tvmic/*.idsig
+android/tvmic/debug.keystore
+*.class
+*.dex
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
